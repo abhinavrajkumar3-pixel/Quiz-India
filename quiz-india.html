@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz India | Muz Buddy</title>
+    <style>
+        :root { --primary: #007bff; --bg: #f4f7f6; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .quiz-container { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 500px; }
+        .header { text-align: center; border-bottom: 2px solid var(--bg); margin-bottom: 20px; padding-bottom: 10px; }
+        .header h1 { margin: 0; color: var(--primary); font-size: 24px; }
+        .header p { margin: 5px 0; font-size: 14px; color: #666; }
+        .question { font-size: 18px; font-weight: 600; margin-bottom: 15px; }
+        .option { display: block; width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; transition: 0.3s; text-align: left; background: none; }
+        .option:hover { background: #e9ecef; }
+        .hidden { display: none; }
+        #result { text-align: center; font-size: 20px; font-weight: bold; color: #28a745; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div class="header">
+        <h1>Quiz India</h1>
+        <p>A Muz Buddy Initiative</p>
+    </div>
+
+    <div id="quiz-box">
+        <div id="question-text" class="question">Loading questions...</div>
+        <div id="options-container"></div>
+    </div>
+
+    <div id="result" class="hidden"></div>
+</div>
+
+<script>
+    // Database of quizzes
+    const quizData = {
+        "cviva1": {
+            title: "Computer Viva - Set 1",
+            questions: [
+                { q: "What does HTML stand for?", options: ["Hyper Text Markup Language", "High Tech Modern Language", "Hyper Tabular Mail Line"], correct: 0 },
+                { q: "Which tag is used for a link?", options: ["<link>", "<a>", "<img>"], correct: 1 }
+            ]
+        },
+        "general": {
+            title: "General Knowledge",
+            questions: [
+                { q: "What is the capital of India?", options: ["Mumbai", "Patna", "New Delhi"], correct: 2 }
+            ]
+        }
+    };
+
+    // Logic to handle URL parameters (?q=cviva1)
+    const urlParams = new URLSearchParams(window.location.search);
+    const quizID = urlParams.get('q') || 'general'; // Default to 'general' if empty
+    
+    let currentQuiz = quizData[quizID] || quizData['general'];
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    function loadQuestion() {
+        const qBox = document.getElementById('question-text');
+        const optBox = document.getElementById('options-container');
+        const data = currentQuiz.questions[currentQuestionIndex];
+
+        qBox.innerText = `${currentQuiz.title}: ${data.q}`;
+        optBox.innerHTML = "";
+
+        data.options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(index);
+            optBox.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(index) {
+        if (index === currentQuiz.questions[currentQuestionIndex].correct) {
+            score++;
+        }
+        
+        currentQuestionIndex++;
+        if (currentQuestionIndex < currentQuiz.questions.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('quiz-box').classList.add('hidden');
+        const res = document.getElementById('result');
+        res.classList.remove('hidden');
+        res.innerHTML = `Quiz Completed!<br>Your Score: ${score}/${currentQuiz.questions.length}`;
+    }
+
+    // Start the quiz
+    loadQuestion();
+</script>
+
+</body>
+</html>
